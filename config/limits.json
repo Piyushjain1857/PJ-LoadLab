@@ -1,0 +1,28 @@
+{
+  "safety": {
+    "maxVUs": 500,
+    "maxDurationSeconds": 600,
+    "maxRequestRate": 2000,
+    "defaultTimeoutSeconds": 10,
+    "enforceAllowlist": true
+  },
+  "allowedTargets": [
+    "localhost",
+    "127.0.0.1",
+    "::1",
+    "0.0.0.0",
+    "staging.local",
+    "test.k6.io"
+  ],
+  "thresholds": {
+    "errorRateBreachPercent": 1.0,
+    "p95LatencyBreachMs": 1000,
+    "timeoutBreachPercent": 2.0
+  },
+  "diagnostics": {
+    "ttfbThresholdPercent": 85,
+    "tlsThresholdMs": 500,
+    "dnsThresholdMs": 300,
+    "roundTimeoutToleranceMs": 500
+  }
+}

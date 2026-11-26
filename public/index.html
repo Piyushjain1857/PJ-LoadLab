@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PJ LoadLab — Website Stress & Breakpoint Testing Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1>PJ LoadLab</h1>
+        <p class="subtitle">Website Stress & Breakpoint Testing Tool</p>
+      </div>
+      <div class="header-right">
+        <span id="global-status-badge" class="badge badge-idle">SYSTEM READY</span>
+      </div>
+    </header>
+
+    <!-- Target Demo Presets -->
+    <section class="demo-bar">
+      <span class="demo-label">Quick Local Demo Endpoints:</span>
+      <button type="button" class="btn-demo" data-url="http://localhost:3000/api/demo/fast">Fast (200 OK)</button>
+      <button type="button" class="btn-demo" data-url="http://localhost:3000/api/demo/slow">Slow (300ms)</button>
+      <button type="button" class="btn-demo" data-url="http://localhost:3000/api/demo/flaky">Flaky (500/503 Errors)</button>
+      <button type="button" class="btn-demo" data-url="http://localhost:3000/api/demo/timeout">Timeout (Hung Request)</button>
+      <button type="button" class="btn-demo" data-url="http://localhost:3000/api/demo/ratelimit">Rate Limited (429)</button>
+    </section>
+
+    <!-- Main Configuration & Progress Grid -->
+    <div class="config-grid">
+      <!-- Test Configuration Panel -->
+      <section class="card config-card">
+        <h2>1. Test Configuration</h2>
+        <form id="test-form">
+          <div class="form-group">
+            <label for="target-url">Authorized Target URL <span class="required">*</span></label>
+            <input type="url" id="target-url" name="targetUrl" value="http://localhost:3000/api/demo/fast" required placeholder="http://localhost:3000/api/demo/fast">
+            <span class="hint">Default: localhost. Staging domains must be listed in config/limits.json.</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="test-type">Testing Mode</label>
+              <select id="test-type" name="testType">
+                <option value="smoke" selected>Smoke Test (Basic Availability, 1-2 VUs)</option>
+                <option value="load">Load Test (Expected Traffic Curve)</option>
+                <option value="stress">Stress Test (Incremental Overload)</option>
+                <option value="spike">Spike Test (Sudden Surge & Recovery)</option>
+                <option value="breakpoint">Breakpoint Test (Find First Failure)</option>
+                <option value="recovery">Recovery Test (Post-Stress Healing)</option>
+              </select>
+            </div>
+            <div class="form-group col">
+              <label for="target-vus">Virtual Users (VUs)</label>
+              <input type="number" id="target-vus" name="vus" value="10" min="1" max="500">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="test-duration">Duration</label>
+              <input type="text" id="test-duration" name="duration" value="20s" placeholder="e.g. 20s, 1m, 2m">
+            </div>
+            <div class="form-group col">
+              <label for="max-rate">Max Rate (RPS Limit)</label>
+              <input type="number" id="max-rate" name="maxRate" value="500" min="1" max="2000">
+            </div>
+            <div class="form-group col">
+              <label for="timeout-sec">Request Timeout</label>
+              <input type="number" id="timeout-sec" name="timeoutSeconds" value="10" min="1" max="60">
+            </div>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="auth-staging" name="authStaging" checked>
+            <label for="auth-staging">I confirm this target is authorized local or staging infrastructure.</label>
+          </div>
+
+          <div class="button-row">
+            <button type="submit" id="btn-start" class="btn btn-primary">Start Test</button>
+            <button type="button" id="btn-stop" class="btn btn-danger" disabled>Emergency Stop</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Real-Time Progress Panel -->
+      <section class="card progress-card">
+        <h2>2. Live Execution State</h2>
+        <div class="status-summary">
+          <div class="status-item">
+            <span class="label">Status:</span>
+            <span id="active-state-text" class="value state-idle">IDLE</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Test ID:</span>
+            <span id="active-test-id" class="value">—</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Elapsed:</span>
+            <span id="active-elapsed" class="value">0s</span>
+          </div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-bar-bg">
+            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+          <div class="progress-labels">
+            <span id="progress-percent">0%</span>
+            <span id="progress-stage">Awaiting execution</span>
+          </div>
+        </div>
+
+        <div class="active-profile-details">
+          <p><strong>Testing Mode:</strong> <span id="info-mode">Smoke Test</span></p>
+          <p><strong>Configured VUs:</strong> <span id="info-vus">10</span> | <strong>Duration:</strong> <span id="info-dur">20s</span></p>
+          <p><strong>Target:</strong> <span id="info-target" class="code-span">http://localhost:3000/api/demo/fast</span></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live Metrics Grid -->
+    <section class="card">
+      <div class="section-header-flex">
+        <h2>3. Live Metrics (Grafana k6 Engine)</h2>
+        <span class="subtext">Real-time measurements polled directly from k6 runtime</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-title">Total Requests</span>
+          <span id="m-total-requests" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Requests / Sec</span>
+          <span id="m-rps" class="metric-value highlight">0.0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Active VUs</span>
+          <span id="m-active-vus" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Successful (2xx/3xx)</span>
+          <span id="m-successful" class="metric-value success">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Failed Requests</span>
+          <span id="m-failed" class="metric-value error">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Request Timeouts</span>
+          <span id="m-timeouts" class="metric-value warning">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Error Percentage</span>
+          <span id="m-error-pct" class="metric-value">0.00%</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Avg Response Time</span>
+          <span id="m-avg-duration" class="metric-value">0.0 ms</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">P95 Latency</span>
+          <span id="m-p95" class="metric-value">0.0 ms</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">P99 Latency</span>
+          <span id="m-p99" class="metric-value">0.0 ms</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Dropped Iterations</span>
+          <span id="m-dropped" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Test Duration</span>
+          <span id="m-duration" class="metric-value">0s</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Maximum Capacity & Theoretical Calculator Grid -->
+    <div class="results-grid">
+      <!-- Maximum Sustainable Capacity -->
+      <section class="card">
+        <h2>4. Maximum Capacity Detection</h2>
+        <div class="capacity-box">
+          <div class="capacity-stat">
+            <span class="cap-label">Sustainable Throughput:</span>
+            <span id="cap-sustainable-rps" class="cap-value highlight">—</span>
+          </div>
+          <div class="capacity-stat">
+            <span class="cap-label">Sustainable Concurrency:</span>
+            <span id="cap-sustainable-vus" class="cap-value">—</span>
+          </div>
+          <div class="capacity-stat">
+            <span class="cap-label">P95 Response Time:</span>
+            <span id="cap-p95" class="cap-value">—</span>
+          </div>
+          <div class="capacity-stat">
+            <span class="cap-label">SLA Compliance:</span>
+            <span id="cap-sla-status" class="cap-value">—</span>
+          </div>
+        </div>
+
+        <div class="stage-breakdown">
+          <p><strong>Last Successful Stage:</strong> <span id="cap-last-success">—</span></p>
+          <p><strong>First Failed Stage:</strong> <span id="cap-first-failed">—</span></p>
+        </div>
+      </section>
+
+      <!-- Theoretical 10M Capacity Calculator -->
+      <section class="card">
+        <h2>5. Theoretical Capacity Calculator (10 Million Users / Minute)</h2>
+        <p class="subtext">Little's Law calculation (\(L = \lambda \times W\)) to dimension infrastructure for 10M users/min. <em>No actual traffic generated.</em></p>
+
+        <div class="calc-inputs">
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="calc-users">Target Users / Min</label>
+              <input type="number" id="calc-users" value="10000000" step="500000">
+            </div>
+            <div class="form-group col">
+              <label for="calc-reqs">Reqs per User Journey</label>
+              <input type="number" id="calc-reqs" value="3" min="1" max="20">
+            </div>
+            <div class="form-group col">
+              <label for="calc-latency">Avg Latency (ms)</label>
+              <input type="number" id="calc-latency" value="80" min="5" max="5000">
+            </div>
+            <div class="form-group col">
+              <label for="calc-pod-cap">Concurrency / Pod</label>
+              <input type="number" id="calc-pod-cap" value="250" min="10" max="2000">
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-results-grid">
+          <div class="calc-item">
+            <span class="calc-label">Required Target RPS:</span>
+            <span id="calc-rps" class="calc-val highlight">500,000 req/s</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-label">In-Flight Concurrency:</span>
+            <span id="calc-concurrency" class="calc-val">40,000 requests</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-label">Container Replicas Needed:</span>
+            <span id="calc-pods" class="calc-val">160 pods</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-label">Load Balancers Needed:</span>
+            <span id="calc-lbs" class="calc-val">2 instances</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-label">Estimated Bandwidth:</span>
+            <span id="calc-bandwidth" class="calc-val">60.0 Gbps</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-label">Current Scale Multiplier:</span>
+            <span id="calc-scale-factor" class="calc-val">—</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Timeout Analysis & Diagnostic Reporting -->
+    <section class="card">
+      <div class="section-header-flex">
+        <h2>6. Timeout & Error Diagnostics Analyzer</h2>
+        <span class="subtext">Root cause diagnostics distinguishing CONFIRMED vs. SUSPECTED failure modes</span>
+      </div>
+      <div id="diagnostics-container" class="diagnostics-table-container">
+        <table class="diag-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Category</th>
+              <th style="width: 15%;">Verdict</th>
+              <th style="width: 40%;">Evidence & Indicator</th>
+              <th style="width: 25%;">Actionable Recommendation</th>
+            </tr>
+          </thead>
+          <tbody id="diag-tbody">
+            <tr>
+              <td colspan="4" class="text-center">Run a test to generate diagnostic evaluations.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live Terminal Stream -->
+    <section class="card terminal-card">
+      <div class="terminal-header">
+        <h2>7. Live Terminal Output (k6 Stream)</h2>
+        <div class="terminal-actions">
+          <label class="autoscroll-toggle">
+            <input type="checkbox" id="autoscroll-chk" checked>
+            Auto-scroll
+          </label>
+          <button type="button" id="btn-clear-terminal" class="btn btn-sm">Clear</button>
+        </div>
+      </div>
+      <pre id="terminal-output" class="terminal-box">PJ LoadLab Ready. Click 'Start Test' or select a Demo Endpoint above.</pre>
+    </section>
+
+    <!-- Test Report History & Downloads -->
+    <section class="card">
+      <div class="section-header-flex">
+        <h2>8. Test Reports Archive</h2>
+        <button type="button" id="btn-download-active" class="btn btn-sm btn-outline" disabled>Download Latest Report (.JSON)</button>
+      </div>
+      <div class="table-responsive">
+        <table class="reports-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Test ID</th>
+              <th>Type</th>
+              <th>Target URL</th>
+              <th>VUs</th>
+              <th>Duration</th>
+              <th>Status</th>
+              <th>Sustainable RPS</th>
+              <th>P95 Latency</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="reports-tbody">
+            <tr>
+              <td colspan="10" class="text-center">Loading reports...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

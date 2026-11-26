@@ -1,0 +1,255 @@
+{
+  "testId": "pj-1795670287965-h9vh4",
+  "timestamp": "2026-11-26T05:18:10.661Z",
+  "testType": "load",
+  "targetUrl": "http://localhost:3000/api/demo/slow",
+  "status": "aborted",
+  "exitCode": 105,
+  "exitSignal": null,
+  "configuration": {
+    "targetUrl": "http://localhost:3000/api/demo/slow",
+    "testType": "load",
+    "vus": 5,
+    "duration": "60s",
+    "durationSeconds": 60,
+    "maxRate": 2000,
+    "timeoutSeconds": 10
+  },
+  "liveMetrics": {
+    "totalRequests": 3,
+    "rps": 2,
+    "vus": 1,
+    "successfulRequests": 3,
+    "failedRequests": 0,
+    "timeouts": 0,
+    "errorPercentage": 0,
+    "avgDuration": 325.9,
+    "p95Latency": 367.1,
+    "p99Latency": 0,
+    "droppedIterations": 0,
+    "elapsedSeconds": 2
+  },
+  "summaryMetrics": {
+    "data_received": {
+      "count": 1232,
+      "rate": 621.3542092208561
+    },
+    "http_reqs": {
+      "count": 4,
+      "rate": 2.0173837961716106
+    },
+    "success_rate": {
+      "passes": 4,
+      "fails": 0,
+      "value": 1
+    },
+    "vus_max": {
+      "min": 5,
+      "max": 5,
+      "value": 5
+    },
+    "iteration_duration": {
+      "p(90)": 518.3869456,
+      "p(95)": 519.3740143,
+      "p(99)": 520.16366926,
+      "avg": 486.5242915,
+      "min": 410.171291,
+      "med": 507.782396,
+      "max": 520.361083
+    },
+    "ttfb_ms": {
+      "p(95)": 367.88084999999995,
+      "p(99)": 368.67296999999996,
+      "avg": 334.87974999999994,
+      "min": 258.251,
+      "med": 356.19849999999997,
+      "max": 368.871,
+      "p(90)": 366.8907
+    },
+    "iterations": {
+      "count": 4,
+      "rate": 2.0173837961716106
+    },
+    "http_req_duration": {
+      "max": 368.956,
+      "p(90)": 366.98380000000003,
+      "p(95)": 367.9699,
+      "p(99)": 368.75878,
+      "avg": 335.04525,
+      "min": 258.543,
+      "med": 356.341,
+      "thresholds": {
+        "p(95)<2000": false
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "avg": 335.04525,
+      "min": 258.543,
+      "med": 356.341,
+      "max": 368.956,
+      "p(90)": 366.98380000000003,
+      "p(95)": 367.9699,
+      "p(99)": 368.75878
+    },
+    "http_req_sending": {
+      "p(90)": 0.041499999999999995,
+      "p(95)": 0.042249999999999996,
+      "p(99)": 0.04285,
+      "avg": 0.0365,
+      "min": 0.028,
+      "med": 0.0375,
+      "max": 0.043
+    },
+    "http_req_waiting": {
+      "avg": 334.87974999999994,
+      "min": 258.251,
+      "med": 356.19849999999997,
+      "max": 368.871,
+      "p(90)": 366.8907,
+      "p(95)": 367.88084999999995,
+      "p(99)": 368.67296999999996
+    },
+    "http_req_receiving": {
+      "p(95)": 0.2334,
+      "p(99)": 0.24588,
+      "avg": 0.129,
+      "min": 0.047,
+      "med": 0.10999999999999999,
+      "max": 0.249,
+      "p(90)": 0.2178
+    },
+    "http_req_failed": {
+      "fails": 4,
+      "passes": 0,
+      "thresholds": {
+        "rate<0.05": false
+      },
+      "value": 0
+    },
+    "checks": {
+      "passes": 4,
+      "fails": 0,
+      "value": 1
+    },
+    "http_req_tls_handshaking": {
+      "med": 0,
+      "max": 0,
+      "p(90)": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "avg": 0,
+      "min": 0
+    },
+    "vus": {
+      "value": 1,
+      "min": 1,
+      "max": 1
+    },
+    "http_req_blocked": {
+      "p(99)": 0.7909999999999999,
+      "avg": 0.21275,
+      "min": 0.008,
+      "med": 0.013999999999999999,
+      "max": 0.815,
+      "p(90)": 0.575,
+      "p(95)": 0.6949999999999998
+    },
+    "http_req_connecting": {
+      "avg": 0.0435,
+      "min": 0,
+      "med": 0,
+      "max": 0.174,
+      "p(90)": 0.1218,
+      "p(95)": 0.14789999999999998,
+      "p(99)": 0.16877999999999999
+    },
+    "data_sent": {
+      "count": 415,
+      "rate": 209.3035688528046
+    }
+  },
+  "diagnostics": [
+    {
+      "category": "Server Overload",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "TTFB ratio was within normal bounds (100.0%), and 0 unhandled 5xx server errors occurred.",
+      "recommendation": "No server-side saturation detected at this traffic tier."
+    },
+    {
+      "category": "Load Balancer Timeout",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "No gateway timeouts or round boundary severances detected.",
+      "recommendation": "Proxy-to-upstream communication functioning normally."
+    },
+    {
+      "category": "DNS Failure",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "Hostnames resolved cleanly with 0 resolution faults.",
+      "recommendation": "DNS subsystem is healthy."
+    },
+    {
+      "category": "TLS Connection Delay",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "TLS handshake average was 0.0ms.",
+      "recommendation": "TLS overhead is negligible."
+    },
+    {
+      "category": "Network Failure",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "Zero TCP connection refusals or network resets observed.",
+      "recommendation": "L4 network transport layer is solid."
+    },
+    {
+      "category": "Rate Limiting",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "No HTTP 429 responses received.",
+      "recommendation": "Target allowed traffic through without throttling."
+    },
+    {
+      "category": "Load Generator Exhaustion",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "Zero dropped iterations. Local k6 engine delivered expected concurrency without client bottlenecking.",
+      "recommendation": "Client-side resources were adequate for this test load."
+    }
+  ],
+  "capacityAnalysis": {
+    "measured": {
+      "sustainableRPS": 2,
+      "sustainableVUs": 5,
+      "errorRatePercent": 0,
+      "p95LatencyMs": 368,
+      "p99LatencyMs": 368.8,
+      "lastSuccessfulStage": "Stage Peak (5 VUs @ 2 RPS, 0% error, P95: 368.0ms)",
+      "firstFailedStage": "None — All SLA thresholds met successfully.",
+      "sloMet": true
+    },
+    "theoretical10M": {
+      "targetUsersPerMin": 10000000,
+      "usersPerSec": 166667,
+      "assumedReqsPerUser": 3,
+      "requiredTargetRPS": 500000,
+      "measuredAvgLatencyMs": 335,
+      "requiredConcurrentConnections": 167523,
+      "estimatedPodReplicas": 671,
+      "estimatedLoadBalancers": 5,
+      "estimatedNetworkBandwidthGbps": 60,
+      "scaleMultiplierNeeded": 250000,
+      "explanation": "Calculated using Little’s Law (L = λ × W) based on your measured response time. No actual traffic generated for this analytical forecast."
+    }
+  },
+  "logs": [
+    "\n         /\\      Grafana   /‾‾/  \n    /\\  /  \\     |\\  __   /  /   \n   /  \\/    \\    | |/ /  /   ‾‾\\ \n  /          \\   |   (  |  (‾)  |\n / __________ \\  |_|\\_\\  \\_____/ \n\n",
+    "\n     execution: local\n        script: /Users/piyush/Documents/PJ LoadLab/tests/load.js\n        output: -\n\n     scenarios: (100.00%) 1 scenario, 5 max VUs, 1m30s max duration (incl. graceful stop):\n              * default: Up to 5 looping VUs for 1m0s over 3 stages (gracefulRampDown: 30s, gracefulStop: 30s)\n\n",
+    "\nrunning (0m01.0s), 1/5 VUs, 2 complete and 0 interrupted iterations\ndefault   [   2% ] 1/5 VUs  0m01.0s/1m00.0s\n",
+    "\n\n  █ THRESHOLDS \n\n    http_req_duration\n    ✓ 'p(95)<2000' p(95)=367.96ms\n\n    http_req_failed\n    ✓ 'rate<0.05' rate=0.00%\n\n\n  █ TOTAL RESULTS \n\n    checks_total.......: 4       2.01751/s\n    checks_succeeded...: 100.00% 4 out of 4\n    checks_failed......: 0.00%   0 out of 4\n\n    ✓ status is 2xx/3xx\n\n    CUSTOM\n    success_rate...................: 100.00% 4 out of 4\n    ttfb_ms........................: avg=334.87975 min=258.251  med=356.1985 max=368.871  p(90)=366.8907 p(95)=367.88085 p(99)=368.67297\n\n    HTTP\n    http_req_duration..............: avg=335.04ms  min=258.54ms med=356.34ms max=368.95ms p(90)=366.98ms p(95)=367.96ms  p(99)=368.75ms \n      { expected_response:true }...: avg=335.04ms  min=258.54ms med=356.34ms max=368.95ms p(90)=366.98ms p(95)=367.96ms  p(99)=368.75ms \n    http_req_failed................: 0.00%   0 out of 4\n    http_reqs......................: 4       2.01751/s\n\n    EXECUTION\n    iteration_duration.............: avg=486.52ms  min=410.17ms med=507.78ms max=520.36ms p(90)=518.38ms p(95)=519.37ms  p(99)=520.16ms \n    iterations.....................: 4       2.01751/s\n    vus............................: 1       min=1      max=1\n    vus_max........................: 5       min=5      max=5\n\n    NETWORK\n    data_received..................: 1.2 kB  621 B/s\n    data_sent......................: 415 B   209 B/s\n\n\n\n",
+    "\nrunning (0m02.0s), 0/5 VUs, 4 complete and 1 interrupted iterations\ndefault ✗ [   3% ] 1/5 VUs  0m02.0s/1m00.0s\n",
+    "time=\"2026-11-26T10:48:10+05:30\" level=error msg=\"test run was aborted because k6 received a 'interrupt' signal\"\n"
+  ]
+}

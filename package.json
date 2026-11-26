@@ -1,0 +1,22 @@
+{
+  "name": "pj-loadlab",
+  "version": "1.0.0",
+  "description": "PJ LoadLab — Website Stress & Breakpoint Testing Tool",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node server.js"
+  },
+  "keywords": [
+    "k6",
+    "load-testing",
+    "stress-testing",
+    "breakpoint-testing",
+    "performance"
+  ],
+  "author": "PJ LoadLab Engineering",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
