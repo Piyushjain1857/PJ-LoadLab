@@ -39,6 +39,10 @@
             <label for="target-url">Authorized Target URL <span class="required">*</span></label>
             <input type="url" id="target-url" name="targetUrl" value="http://localhost:3000/api/demo/fast" required placeholder="http://localhost:3000/api/demo/fast">
             <span class="hint">Default: localhost. Staging domains must be listed in config/limits.json.</span>
+            <div class="staging-guide-box">
+              <strong>Staging Configuration Instructions:</strong>
+              To test an authorized staging server, add your domain to <code>allowedTargets</code> in <code class="code-span">config/limits.json</code> (e.g. <code>"staging.yourdomain.com"</code> or <code>"yourdomain.com"</code> for all subdomains). Alternatively, set <code>"enforceAllowlist": false</code> in limits.json to disable the target allowlist.
+            </div>
           </div>
 
           <div class="form-row">
@@ -78,6 +82,9 @@
             <input type="checkbox" id="auth-staging" name="authStaging" checked>
             <label for="auth-staging">I confirm this target is authorized local or staging infrastructure.</label>
           </div>
+
+          <!-- Inline Backend Validation & Error Banner -->
+          <div id="form-error-banner" class="error-banner" style="display: none;"></div>
 
           <div class="button-row">
             <button type="submit" id="btn-start" class="btn btn-primary">Start Test</button>

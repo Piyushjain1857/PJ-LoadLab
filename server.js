@@ -199,7 +199,7 @@ function validateParameters(body) {
         );
         if (!isAllowed) {
           errors.push(
-            `Target host "${hostname}" is not in the approved limits allowlist (${limits.allowedTargets.join(', ')}). Staging target must be authorized.`
+            `Target host "${hostname}" is not in the approved limits allowlist (${limits.allowedTargets.join(', ')}). To authorize this target: add "${hostname}" to "allowedTargets" in config/limits.json, or set "enforceAllowlist": false.`
           );
         }
       }

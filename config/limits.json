@@ -1,4 +1,5 @@
 {
+  "stagingInstructions": "To test your authorized staging website, add your domain/IP to 'allowedTargets' below (e.g. 'staging.mywebsite.com' or 'mywebsite.com' for all subdomains). Or set 'enforceAllowlist': false to disable allowlist filtering.",
   "safety": {
     "maxVUs": 500,
     "maxDurationSeconds": 600,

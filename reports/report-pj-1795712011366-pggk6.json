@@ -1,0 +1,110 @@
+{
+  "testId": "pj-1795712011366-pggk6",
+  "timestamp": "2026-11-26T16:53:31.370Z",
+  "testType": "smoke",
+  "targetUrl": "http://my-authorized-staging.internal/api",
+  "status": "aborted",
+  "exitCode": null,
+  "exitSignal": "SIGINT",
+  "configuration": {
+    "targetUrl": "http://my-authorized-staging.internal/api",
+    "testType": "smoke",
+    "vus": 1,
+    "duration": "2s",
+    "durationSeconds": 2,
+    "maxRate": 2000,
+    "timeoutSeconds": 10
+  },
+  "liveMetrics": {
+    "totalRequests": 0,
+    "rps": 0,
+    "vus": 0,
+    "successfulRequests": 0,
+    "failedRequests": 0,
+    "timeouts": 0,
+    "errorPercentage": 0,
+    "avgDuration": 0,
+    "p95Latency": 0,
+    "p99Latency": 0,
+    "droppedIterations": 0,
+    "elapsedSeconds": 0
+  },
+  "summaryMetrics": null,
+  "diagnostics": [
+    {
+      "category": "Server Overload",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "TTFB ratio was within normal bounds (0.0%), and 0 unhandled 5xx server errors occurred.",
+      "recommendation": "No server-side saturation detected at this traffic tier."
+    },
+    {
+      "category": "Load Balancer Timeout",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "No gateway timeouts or round boundary severances detected.",
+      "recommendation": "Proxy-to-upstream communication functioning normally."
+    },
+    {
+      "category": "DNS Failure",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "Hostnames resolved cleanly with 0 resolution faults.",
+      "recommendation": "DNS subsystem is healthy."
+    },
+    {
+      "category": "TLS Connection Delay",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "TLS handshake average was 0.0ms.",
+      "recommendation": "TLS overhead is negligible."
+    },
+    {
+      "category": "Network Failure",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "Zero TCP connection refusals or network resets observed.",
+      "recommendation": "L4 network transport layer is solid."
+    },
+    {
+      "category": "Rate Limiting",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "No HTTP 429 responses received.",
+      "recommendation": "Target allowed traffic through without throttling."
+    },
+    {
+      "category": "Load Generator Exhaustion",
+      "verdict": "HEALTHY",
+      "confidence": "High",
+      "evidence": "Zero dropped iterations. Local k6 engine delivered expected concurrency without client bottlenecking.",
+      "recommendation": "Client-side resources were adequate for this test load."
+    }
+  ],
+  "capacityAnalysis": {
+    "measured": {
+      "sustainableRPS": 0,
+      "sustainableVUs": 1,
+      "errorRatePercent": 0,
+      "p95LatencyMs": 100,
+      "p99LatencyMs": 150,
+      "lastSuccessfulStage": "Stage Peak (1 VUs @ 0 RPS, 0% error, P95: 100.0ms)",
+      "firstFailedStage": "None — All SLA thresholds met successfully.",
+      "sloMet": true
+    },
+    "theoretical10M": {
+      "targetUsersPerMin": 10000000,
+      "usersPerSec": 166667,
+      "assumedReqsPerUser": 3,
+      "requiredTargetRPS": 500000,
+      "measuredAvgLatencyMs": 50,
+      "requiredConcurrentConnections": 25000,
+      "estimatedPodReplicas": 100,
+      "estimatedLoadBalancers": 2,
+      "estimatedNetworkBandwidthGbps": 60,
+      "scaleMultiplierNeeded": "N/A",
+      "explanation": "Calculated using Little’s Law (L = λ × W) based on your measured response time. No actual traffic generated for this analytical forecast."
+    }
+  },
+  "logs": []
+}

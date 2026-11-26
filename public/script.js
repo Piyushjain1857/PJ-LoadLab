@@ -80,9 +80,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // Demo Endpoint buttons
   document.querySelectorAll('.btn-demo').forEach((btn) => {
     btn.addEventListener('click', () => {
+      hideError();
       targetUrlInput.value = btn.getAttribute('data-url');
       infoTarget.textContent = targetUrlInput.value;
+      if (activeStateText.textContent === 'REJECTED') {
+        updateStatusUI('idle', null);
+        progressStageText.textContent = 'Awaiting execution';
+      }
     });
+  });
+
+  targetUrlInput.addEventListener('input', () => {
+    hideError();
+    if (activeStateText.textContent === 'REJECTED') {
+      updateStatusUI('idle', null);
+      progressStageText.textContent = 'Awaiting execution';
+    }
   });
 
   // Local state
@@ -116,14 +129,48 @@ document.addEventListener('DOMContentLoaded', () => {
     terminalOutput.textContent = '';
   });
 
+  function showError(msg) {
+    const banner = document.getElementById('form-error-banner');
+    if (banner) {
+      banner.innerHTML = `<strong>Request Rejected:</strong> ${msg}`;
+      banner.style.display = 'block';
+    }
+  }
+
+  function hideError() {
+    const banner = document.getElementById('form-error-banner');
+    if (banner) {
+      banner.style.display = 'none';
+      banner.innerHTML = '';
+    }
+  }
+
   function updateStatusUI(state, testId) {
-    activeStateText.textContent = state.toUpperCase();
-    activeStateText.className = `value state-${state}`;
+    const normalized = (state || 'idle').toLowerCase();
+    activeStateText.textContent = normalized.toUpperCase();
+    activeStateText.className = `value state-${normalized}`;
 
-    globalStatusBadge.textContent = state === 'idle' ? 'SYSTEM READY' : `TEST ${state.toUpperCase()}`;
-    globalStatusBadge.className = `badge badge-${state}`;
+    if (normalized === 'idle') {
+      globalStatusBadge.textContent = 'SYSTEM READY';
+      globalStatusBadge.className = 'badge badge-idle';
+    } else if (normalized === 'running') {
+      globalStatusBadge.textContent = 'TEST RUNNING';
+      globalStatusBadge.className = 'badge badge-running';
+    } else if (normalized === 'rejected') {
+      globalStatusBadge.textContent = 'TEST REJECTED';
+      globalStatusBadge.className = 'badge badge-rejected';
+    } else if (normalized === 'completed') {
+      globalStatusBadge.textContent = 'TEST COMPLETED';
+      globalStatusBadge.className = 'badge badge-completed';
+    } else if (normalized === 'aborted') {
+      globalStatusBadge.textContent = 'TEST ABORTED';
+      globalStatusBadge.className = 'badge badge-aborted';
+    } else {
+      globalStatusBadge.textContent = `TEST ${normalized.toUpperCase()}`;
+      globalStatusBadge.className = `badge badge-${normalized}`;
+    }
 
-    if (state === 'running') {
+    if (normalized === 'running') {
       btnStart.disabled = true;
       btnStop.disabled = false;
       btnDownloadActive.disabled = true;
@@ -308,14 +355,29 @@ document.addEventListener('DOMContentLoaded', () => {
   // Start Test Form Submission
   testForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    hideError();
 
     if (!authStagingChk.checked) {
-      alert('Please confirm staging / local authorization before starting load generation.');
+      showError('Please check the authorization box below confirming this target is approved staging / local infrastructure.');
+      updateStatusUI('rejected', null);
+      progressStageText.textContent = 'Authorization confirmation required';
+      return;
+    }
+
+    let targetUrl = targetUrlInput.value.trim();
+    if (targetUrl && !/^https?:\/\//i.test(targetUrl)) {
+      targetUrl = 'http://' + targetUrl;
+      targetUrlInput.value = targetUrl;
+    }
+
+    if (!targetUrl) {
+      showError('Target URL cannot be empty.');
+      updateStatusUI('rejected', null);
       return;
     }
 
     const payload = {
-      targetUrl: targetUrlInput.value.trim(),
+      targetUrl,
       testType: testTypeSelect.value,
       vus: parseInt(vusInput.value, 10),
       duration: durationInput.value.trim(),
@@ -323,15 +385,11 @@ document.addEventListener('DOMContentLoaded', () => {
       timeoutSeconds: parseInt(timeoutInput.value, 10),
     };
 
-    totalDurationSec = parseDurationSec(payload.duration);
-    testStartTime = Date.now();
-    infoMode.textContent = testTypeSelect.options[testTypeSelect.selectedIndex].text;
-    infoVus.textContent = payload.vus;
-    infoDur.textContent = payload.duration;
-    infoTarget.textContent = payload.targetUrl;
-
-    appendTerminal(`\n--- Starting ${payload.testType.toUpperCase()} test on ${payload.targetUrl} ---`);
-    updateStatusUI('running', 'Initializing...');
+    // Keep state validating; DO NOT show RUNNING before backend confirms!
+    btnStart.disabled = true;
+    btnStart.textContent = 'Validating Target...';
+    btnStop.disabled = true;
+    progressStageText.textContent = 'Validating target allowlist & limits...';
 
     try {
       const res = await fetch(`${API_BASE}/api/test/start`, {
@@ -341,32 +399,81 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        alert(data.error || (data.errors && data.errors.join('\n')) || 'Failed to start test.');
-        updateStatusUI('idle', null);
-      } else {
-        currentTestId = data.testId;
-        activeTestIdText.textContent = data.testId;
+
+      if (!res.ok || !data.success) {
+        // Validation failed or rejected by backend
+        const errorDetails = data.error || (data.errors && data.errors.join('<br>')) || 'Test request rejected by server.';
+        showError(errorDetails);
+
+        // Reset state to REJECTED
+        updateStatusUI('rejected', null);
+        progressStageText.textContent = 'Validation Rejected';
+        progressBarFill.style.width = '0%';
+        progressPercentText.textContent = '0%';
+
+        appendTerminal(`\n[VALIDATION REJECTED] Backend rejected test request on ${payload.targetUrl}:`);
+        if (data.errors && Array.isArray(data.errors)) {
+          data.errors.forEach((err) => appendTerminal(`  - ${err}`));
+        } else if (data.error) {
+          appendTerminal(`  - ${data.error}`);
+        }
+
+        // Re-enable Start button immediately
+        btnStart.disabled = false;
+        btnStart.textContent = 'Start Test';
+        btnStop.disabled = true;
+        return;
       }
+
+      // Backend confirmed and test process started!
+      currentTestId = data.testId;
+      totalDurationSec = parseDurationSec(payload.duration);
+      testStartTime = Date.now();
+
+      infoMode.textContent = testTypeSelect.options[testTypeSelect.selectedIndex].text;
+      infoVus.textContent = payload.vus;
+      infoDur.textContent = payload.duration;
+      infoTarget.textContent = payload.targetUrl;
+
+      btnStart.textContent = 'Start Test';
+      updateStatusUI('running', data.testId);
+
+      appendTerminal(`\n--- Starting ${payload.testType.toUpperCase()} test on ${payload.targetUrl} ---`);
+      appendTerminal(`[CONFIRMED] Backend initialized test ID: ${data.testId}`);
     } catch (err) {
-      alert(`Network error starting test: ${err.message}`);
-      updateStatusUI('idle', null);
+      showError(`Connection error: Unable to contact backend on port 3000 (${err.message}). Ensure "npm start" is running.`);
+      updateStatusUI('rejected', null);
+      progressStageText.textContent = 'Connection Error';
+      btnStart.disabled = false;
+      btnStart.textContent = 'Start Test';
+      btnStop.disabled = true;
     }
   });
 
   // Emergency Stop Button
   btnStop.addEventListener('click', async () => {
-    if (!confirm('Execute Emergency Stop? This will immediately terminate all active k6 workers.')) {
-      return;
-    }
+    btnStop.disabled = true;
+    btnStop.textContent = 'Stopping...';
+    appendTerminal('\n[EMERGENCY STOP] Operator issued termination signal to k6...');
 
     try {
-      btnStop.disabled = true;
       const res = await fetch(`${API_BASE}/api/test/stop`, { method: 'POST' });
       const data = await res.json();
-      appendTerminal('[EMERGENCY STOP TRIGGERED] Stop command sent to backend.');
+      if (res.ok && data.success) {
+        appendTerminal(`[EMERGENCY STOP] ${data.message}`);
+        updateStatusUI('aborted', currentTestId);
+        progressStageText.textContent = 'Terminated by Operator';
+      } else {
+        showError(data.message || 'Failed to stop test.');
+        appendTerminal(`[EMERGENCY STOP FAILED] ${data.message}`);
+      }
     } catch (err) {
-      alert(`Error triggering stop: ${err.message}`);
+      showError(`Error sending stop command: ${err.message}`);
+      appendTerminal(`[EMERGENCY STOP NETWORK ERROR] ${err.message}`);
+    } finally {
+      btnStop.textContent = 'Emergency Stop';
+      btnStart.disabled = false;
+      btnStop.disabled = true;
     }
   });
 
