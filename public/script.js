@@ -1,5 +1,12 @@
 // PJ LoadLab Frontend Controller (Vanilla JavaScript)
 
+// Determine API backend base URL:
+// When served from backend port 3000, use relative paths.
+// When opened via Live Server (port 5500) or file://, target backend at http://localhost:3000
+const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '3000')
+  ? ''
+  : 'http://localhost:3000';
+
 document.addEventListener('DOMContentLoaded', () => {
   // DOM Elements
   const testForm = document.getElementById('test-form');
@@ -257,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
       eventSource.close();
     }
 
-    eventSource = new EventSource('/api/test/events');
+    eventSource = new EventSource(`${API_BASE}/api/test/events`);
 
     eventSource.addEventListener('status', (e) => {
       try {
@@ -327,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStatusUI('running', 'Initializing...');
 
     try {
-      const res = await fetch('/api/test/start', {
+      const res = await fetch(`${API_BASE}/api/test/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -355,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       btnStop.disabled = true;
-      const res = await fetch('/api/test/stop', { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/test/stop`, { method: 'POST' });
       const data = await res.json();
       appendTerminal('[EMERGENCY STOP TRIGGERED] Stop command sent to backend.');
     } catch (err) {
@@ -366,13 +373,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Download Latest Report Button
   btnDownloadActive.addEventListener('click', () => {
     if (!currentTestId) return;
-    window.location.href = `/api/reports/${currentTestId}`;
+    window.location.href = `${API_BASE}/api/reports/${currentTestId}`;
   });
 
   // Fetch Reports Archive
   async function loadReportsArchive() {
     try {
-      const res = await fetch('/api/reports');
+      const res = await fetch(`${API_BASE}/api/reports`);
       const data = await res.json();
       if (data.success && data.reports) {
         if (data.reports.length === 0) {
@@ -394,7 +401,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <td><strong>${r.sustainableRPS}</strong> req/s</td>
               <td>${r.p95LatencyMs} ms</td>
               <td>
-                <a href="/api/reports/${escapeHtml(r.testId)}" class="btn btn-sm btn-outline" download>Download JSON</a>
+                <a href="${API_BASE}/api/reports/${escapeHtml(r.testId)}" class="btn btn-sm btn-outline" download>Download JSON</a>
               </td>
             </tr>
           `;
